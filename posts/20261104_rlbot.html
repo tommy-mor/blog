@@ -1,3 +1,124 @@
-200M training steps defeated by 68 floats written by haiku
+200M RL training steps defeated by 68 floats written by haiku
 <p>
-Hello. This is 100% human written. 
+Hello. This is a 100% human written blog post. I am typing into my
+emacs at a
+coffe shop in colemak with evil-mode vim keybindings. Like FOSS
+llm contribution policies, I feel like that should be announced early
+and clearly for all writing on the internet.
+
+<p>
+
+
+So the current winner is not some weights with 200million rl steps… it’s a set of kinematic equations and a 62 float sized transformer that encodes domain knowledge directly into the weights. I told haiku that jumping as a rocket gets close is a good strategy, and it encoded that tidbit into transformer weights. This was inspired by the new research going around on twitter, where frontier models can tweak the weights of models directly, and get desirable behavior. Where mechanistic interpretability would send 1000 probes into the weight soup looking for a single clamp, we encoded a clamp using a relu identity directly into the edge. The question is, is this valuable at all. It did win the tournament, and that is my goal, to create the winningest bot, but that domain knowledge as a hardcoded policy with identical outputs would also win the tournament. The transformer architecture acted as a sort of virtual machine, the weights programmed instruction set.
+
+Though it will be interesting to see how complex the code will eventually have to be to actually mimic 100% bit for bit perfectly the transformer version. Gemini thinks it will be as easy as:
+
+// The pure-Rust equivalent:
+let in_threat = enemy_rockets.iter().any(|r| (0.15..=0.6).contains(&r.time_to_impact()));
+if in_threat {
+    strafe = -10.0 * last_calm_velocity.signum(); // Reverse!
+    jump = on_ground;
+} else {
+    last_calm_velocity = lateral_velocity;
+    strafe = 1.0; // Default right
+    jump = false;
+}
+aim_yaw = obs[FEET_LEAD].clamp(-1.0, 1.0);
+
+But we will see. It hasn’t finished yet, but I can see from the code it’s simulating thousands of steps and matches and confirming that the rust… distillation? The rust hardening… The one running on the x86 instruction set not the transformer instruction set.. The rust solidification… the rust .. whatever it’s called, the code version must match the scores of many matches in the tournament, which means byte identical outputs for many frames (under the same random seeds). So that’s a high bar. We’ll see what it looks like. 
+
+It’s kind of boggling what haiku 5.5 did (under opus’s direction, under my direction). It recreated the internal logic of the transformer down to the fact that the clamp wasn’t a real discrete clamp, it was actually a trapezoid that took 5 ms to ramp up. Then it pinned the behavior to be within epsilon of the neural network version, difference come down to float evaluation order. Then it proved that it behaved identically to the real bot by playing them 100 times, the scoreline was exactly 50-50… then it proved that in 10,000 ticks of simulated games, the Rust rules matched the neural net's probability distributions to within < 0.002 (0.2%). All while condensing the programmed transformer down to this code {{
+
+
+/// Threat F in [0, 1]: the flight box of the worst enemy rocket. A slot is
+/// live when present and not mine, and its time to my plane is
+/// `tau = p * 2000 / 1100`. The box is 1 on [0.15, 0.6] s and ramps over
+/// 5 ms at each edge: `clamp01(200 (tau - 0.15)) - clamp01(200 (tau - 0.6))`
+/// (v3's K = 200 per second). v3 soft-ORs the slots with a softmax; for one
+/// rocket that is the same box up to a 0.03 softening mid-ramp.
+pub fn threat(obs: &[f32], hi: f32) -> f32 {
+    (0..OBS_ROCKETS)
+        .map(|i| {
+            let s = OBS_ROCKET_START + 8 * i;
+            let tau = obs[s + 2] * 2000.0 / 1100.0;
+            if obs[s] > 0.5 && obs[s + 1] < 0.5 {
+                (200.0 * (tau - 0.15)).clamp(0.0, 1.0) - (200.0 * (tau - hi)).clamp(0.0, 1.0)
+            } else {
+                0.0
+            }
+        })
+        .fold(0.0, f32::max)
+}
+
+/// The whole brain for one tick. `st` is the row: `st[0]` the tick count,
+/// `st[1 + j]` the score and `st[1 + WINDOW + j]` the lateral speed of the
+/// tick in ring slot `j`. The memory is the lateral speed of the tick in the
+/// last `WINDOW` whose score `-(2 F + time left)` is highest.
+pub fn decide(obs: &[f32], st: &mut [f32], hi: f32) -> Logits {
+    let w = obs[OBS_LATERAL_VEL];
+    let f = threat(obs, hi);
+    let clock = st[0] as usize;
+    let slot = clock % WINDOW;
+    st[1 + slot] = -(2.0 * f + obs[OBS_TIME_LEFT]);
+    st[1 + WINDOW + slot] = w;
+    st[0] = (clock + 1) as f32;
+    let mut best = 0;
+    for j in 0..(clock + 1).min(WINDOW) {
+        if st[1 + j] > st[1 + best] {
+            best = j;
+        }
+    }
+    let o = st[1 + WINDOW + best];
+    // v3's strafe MLP: 40 w + 4 - 4 relu(8F + 20 o - 8) + 4 relu(8F - 20 o - 8).
+    // At F in {0, 1} this is 40 w + 4 - 80 F o (the F = 0 tail is for |o| > 0.4).
+    let c = 40.0 * w + 4.0 - 4.0 * (8.0 * f + 20.0 * o - 8.0).max(0.0)
+        + 4.0 * (8.0 * f - 20.0 * o - 8.0).max(0.0);
+    let z = 16.0 * obs[OBS_ON_GROUND] + 12.0 * f - 24.0;
+    Logits {
+        fwd_back: [0.0, -12.0, -12.0],
+        strafe: [0.0, -c, c],
+        jump: [0.0, z],
+        duck: [0.0, -12.0],
+        fire: [0.0, 12.0],
+        aim: [
+            obs[OBS_FEET_LEAD].clamp(-1.0, 1.0),
+            obs[OBS_FEET_LEAD + 1].clamp(-1.0, 1.0),
+        ],
+    }
+}
+}}
+
+This code is what is compressed into __ floats and the transformer’s structure. It’s surprisingly appropriately sized. TODO get the actual floats, get the compiled machine code from compilerexplorer. 
+
+And haiku did this for cents of inference cost. How much would this cost to do before AI? You’d need a ml expert maybe… or a systems engineer… or someone who charges a lot, and you’d need to really motivate them because this is an obscure useless task. Calculating a cost is ridiculous because would this even have happened? Who is making this happen? A cost implies a mutual exchange of goods. Even if I was a billionaire I wouldn’t pay for this to exist. But because it costs 0.05, it now exists. Jevons paradox or something. 
+
+I could never write that code. Ai can do things I could never do. But things yet that I want to have happen. What role do I play in the whole process? I am the one who wanted it to happen. It was twitter who sparked the idea to have LLMs program weights directly. It was then surprising when that programmed __ floats actually won the leaderboard of 200 M+ training PPO loops… then it was my idea to translate that manually programmed transformer back into linear code… at least I think it was my idea. Opus has plenty of good ideas too. 
+
+I remember when claude 3.5 sonnet would struggle with the borrow checker. I remember slamming my head against the borrow checker in 2015 in high school when rust was new. Now Haiku 5.5 writes thousands of lines and passes the compiler in one shot. Borrow checker fully internalized. It now only struggles with the formatter, who requires you to know in advance how long your line is going to be to the exact character, almost a pathological case for LLMs. Who would have thought that clippy would be more annoying than rustc. 
+
+My human visions + (~1 month of progress) -> Opus -> Haiku -> rustc -> webassembly -> my human hands defeating me 10-4 on ammomod. 
+
+What is my purpose in all of this. I have a very cool game. People have told me it’s very fun to play. I have 100 bot experiments, many of them beating me fair and square. Many of them easy enough to be tutorial levels for onboarding for my game. But AI did most of the hard parts. Fable wrote the Binary Space Partitioning tree to load the levels, the same one that John Carmack once wrote all those years ago. I have learned a lot. But learning is instrumental. What is the loss function at the end of my action space. Getting laid I guess. This project has not helped with that. 
+
+What is my purpose in all of this. If I had just told the chatpgt app that I wanted “a cool game with the mechanics of tf2 and a tutorial bot that plays naturally”, it would have… well it would probably tell me that I already did that, its one of my projects I talk to it about every day, and in its context is the distilled markdown of our discussions next to all my deepest confessions and feelings. But fine, if I had chosen a fresh claude code instance and asked for that prompt… it would have probably spit out some three.js slopgame because it’s RLd on that stack. To my tastes, that is completely insufficient. So I guess my purpose is steering and deciding what the LLM should focus on. So I guess my purpose is having visions. Which really is great for me, I love having visions. 
+
+It used to be that ability to produce code was my differential advantage. I got a degree in computer science. I logged 400 hours of extracurricular clojure development in wakatime during my undergrad. I loved my degree, I loved learning, I loved typing code into emacs, I loved battling haskell compiler errors at 3am with my best friend. I loved earning my skills and being set apart by my ability to type in tokens that made the computer do things. 
+
+Now anyone can make the computer do things. My friend Owen, who majored in Political Science. He works with google sheets a lot, and was just telling me he made a microservice that uses a linear programming solver to optimize the decisions he was making for his SOC2 compliance job. It seemed quite involved, but claude was making quick work of it. I interrupted his explanations with “and not a single computer science degree was required.” 
+
+But really it is a beautiful thing. Every programmer knows the best part of programming is the act of creation. Making something exist that didn’t exist the day before. And the craft of typing syntax-passing code was enjoyable for most of us, but it undoubtedly took a long time. Now the tedium is gone and the best part (the feeling of creation) abounds aplenty. 
+
+
+
+
+Bot evolutionary history
+
+
+
+The interesting thing about this, is that the evolutionary algorithm exploited the strafe prediction perfectly. To keep up with the lineage here… (TODO explain the python->rust->lstm->aimbot->transformer->genetic->aimbot-graft->hand-tuned-tranformer->supervized-by-aimbot tiny transformer… 
+
+
+
+http://127.0.0.1:3000/lab?src=http://127.0.0.1:8765/replay/m1793768386600123227-0ab&embed=1
+http://localhost:3000/play?bot=evo-tiny-rand2-g6
+
