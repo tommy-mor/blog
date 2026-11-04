@@ -1,4 +1,5 @@
 200M RL training steps defeated by 68 floats written by haiku
+<hr>
 <p>
 Hello. This is a 100% human written blog post. I am typing into my
 emacs at a
@@ -34,6 +35,26 @@ condensed setting. It's a server mod, so you don't need to install
 anythign extra, it uses SourceMod scripting langauge, where the server
 can teleport players, give little keyboard navicable menus, add
 console commands, and draw text to their heads up display.
+Just enough control to put two players into an arena and make them
+fight first to 20.
+<a href="https://forums.alliedmods.net/showthread.php?p=1448559">The
+original thread</a> for MGE was posted by lange on April 12, 2011.
+
+<p>
+Like I said earlier, the game mechanics for TF2 have an eternal
+perfection, so the 1v1 mode laser focuses on that. If you are
+interested in what it looks like played at a high level, 
+<a href="https://youtu.be/8gPGD1HfOb4">here</a>
+ is a good video. The core loop revolves around one player rocket
+ jumping and shooting down from the air while the other looks up and
+ tries to predict their trajectory and hit them midair. 
+
+<hr>
+<p>
+I have been playing MGE since 2014. 
+
+Ever since I learned about machine
+learning, I have wanted to train a bot to play it.
 
 So the current winner is not some weights with 200million rl steps… it’s a set of kinematic equations and a 62 float sized transformer that encodes domain knowledge directly into the weights. I told haiku that jumping as a rocket gets close is a good strategy, and it encoded that tidbit into transformer weights. This was inspired by the new research going around on twitter, where frontier models can tweak the weights of models directly, and get desirable behavior. Where mechanistic interpretability would send 1000 probes into the weight soup looking for a single clamp, we encoded a clamp using a relu identity directly into the edge. The question is, is this valuable at all. It did win the tournament, and that is my goal, to create the winningest bot, but that domain knowledge as a hardcoded policy with identical outputs would also win the tournament. The transformer architecture acted as a sort of virtual machine, the weights programmed instruction set.
 
