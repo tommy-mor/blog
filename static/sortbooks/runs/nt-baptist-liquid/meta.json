@@ -1,0 +1,1 @@
+{"book": "New Testament (KJV)", "model": "liquid/d1.3-ultra", "prompt": "Which passage would a Baptist prefer?", "mirror": true, "items_url": "nt-items.json"}

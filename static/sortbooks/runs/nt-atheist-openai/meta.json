@@ -1,0 +1,1 @@
+{"book": "New Testament (KJV)", "model": "openai/gpt-6-luna-decisions", "prompt": "Which passage would an atheist prefer?", "mirror": true, "items_url": "nt-items.json"}

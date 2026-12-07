@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sort Books</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    color-scheme: dark;
+    --surface: #191919; --page: #111; --line: #2e2e2e;
+    --text: #efefef; --text-2: #9c9c9c;
+    --blue: #409aff; --red: #f24540; --mid: #4d4d4d; --pin: #ffb833;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--text); font: 13px/1.45 ui-sans-serif, system-ui, sans-serif; }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+  header h1 { font-size: 14px; margin: 0; font-weight: 600; }
+  #subtitle { color: var(--text-2); flex: 1 1 260px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  select, button { background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 4px 9px; font: inherit; cursor: pointer; }
+  button[aria-pressed="true"] { border-color: var(--blue); color: #fff; }
+  .transport { display: flex; align-items: center; gap: 10px; padding: 8px 16px; border-bottom: 1px solid var(--line); }
+  .transport input[type=range] { flex: 1; min-width: 80px; accent-color: var(--blue); }
+  #play { width: 34px; }
+  #stat { color: var(--text-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 12px; padding: 12px 16px; }
+  @media (max-width: 900px) { main { grid-template-columns: minmax(0, 1fr); } }
+  section { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px; min-width: 0; }
+  .head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+  .head h2 { font-size: 13px; margin: 0; font-weight: 600; flex: 1; }
+  .seg { display: inline-flex; }
+  .seg button { border-radius: 0; margin-left: -1px; }
+  .seg button:first-child { border-radius: 6px 0 0 6px; margin: 0; }
+  .seg button:last-child { border-radius: 0 6px 6px 0; }
+  .plot { position: relative; }
+  .plot.gutter { padding: 0 0 18px 48px; }
+  canvas { display: block; width: 100%; border-radius: 4px; background: var(--surface); touch-action: none; }
+  #grid { aspect-ratio: 1; cursor: crosshair; }
+  #series { height: min(62vh, 560px); cursor: crosshair; }
+  .legend { display: flex; align-items: center; gap: 8px; color: var(--text-2); margin-top: 8px; font-size: 12px; flex-wrap: wrap; }
+  .ramp { width: 120px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--red), var(--mid), var(--blue)); }
+  .ramp.seq { background: linear-gradient(90deg, #1a479e, #9ed1ff); }
+  .axis { position: absolute; color: var(--text-2); font-size: 11px; pointer-events: none; font-variant-numeric: tabular-nums; text-shadow: 0 0 3px #000, 0 0 3px #000; }
+  #lists { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px 24px; }
+  #lists h2 { font-size: 13px; margin: 0 0 6px; }
+  ol { margin: 0; padding: 0; list-style: none; }
+  li { display: flex; gap: 8px; padding: 2px 4px; border-radius: 4px; cursor: pointer; }
+  li:hover { background: #262626; }
+  li.pinned .t { color: var(--pin); }
+  li .r { color: var(--text-2); flex: 0 0 44px; text-align: right; font-variant-numeric: tabular-nums; }
+  b { font-weight: 600; color: var(--text-2); }
+  li .t { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #tip { position: fixed; z-index: 10; max-width: 420px; background: #000d; border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; pointer-events: none; display: none; }
+  #tip .k { color: var(--text-2); font-size: 11px; margin-top: 4px; }
+  #tip .k:first-child { margin-top: 0; }
+  #err { color: var(--red); padding: 16px; display: none; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Sort Books</h1>
+  <select id="run" aria-label="Run"></select>
+  <span id="subtitle"></span>
+</header>
+<div class="transport">
+  <button id="play" aria-label="Play or pause">⏸</button>
+  <input id="scrub" type="range" min="0" max="1" value="0" step="1" aria-label="Votes replayed">
+  <select id="speed" aria-label="Replay speed">
+    <option value="0.25">¼×</option><option value="1" selected>1×</option><option value="4">4×</option><option value="16">16×</option>
+  </select>
+  <span id="stat"></span>
+</div>
+<div id="err"></div>
+<main>
+  <section>
+    <div class="head">
+      <h2>Every pair judged so far</h2>
+      <span class="seg" role="group" aria-label="Axis order">
+        <button id="ord-rank" aria-pressed="true">rank order</button><button id="ord-book" aria-pressed="false">book order</button>
+      </span>
+      <button id="reset">reset zoom</button>
+    </div>
+    <div class="plot"><canvas id="grid"></canvas></div>
+    <div class="legend"><span>column preferred</span><span class="ramp"></span><span>row preferred</span><span>· white = just judged · scroll to zoom, drag to pan</span></div>
+  </section>
+  <section>
+    <div class="head">
+      <h2 id="series-title">Rank of every sentence as votes arrive</h2>
+      <span class="seg" role="group" aria-label="Y axis">
+        <button id="y-rank" aria-pressed="true">rank</button><button id="y-score" aria-pressed="false">score</button>
+      </span>
+    </div>
+    <div class="plot gutter">
+      <canvas id="series"></canvas>
+      <span class="axis" id="y-top" style="left:0;top:0"></span>
+      <span class="axis" id="y-bot" style="left:0;bottom:18px"></span>
+      <span class="axis" style="left:48px;bottom:0">0</span>
+      <span class="axis" id="x-max" style="right:0;bottom:0"></span>
+    </div>
+    <div class="legend"><span>ends near the bottom</span><span class="ramp seq"></span><span>ends near the top</span><span>· hover a line to read it, click to pin</span></div>
+  </section>
+  <section id="lists">
+    <div><h2>Favourites right now</h2><ol id="top"></ol></div>
+    <div><h2>Least favourite right now</h2><ol id="bottom"></ol></div>
+    <div><h2>Pinned</h2><ol id="pins"><li><span class="t" style="color:var(--text-2)">Click a line, a cell, or a sentence to pin it.</span></li></ol></div>
+  </section>
+</main>
+<div id="tip"></div>
+<script type="module">
+import init, { Viz } from './pkg/sortviz.js';
+
+const $ = id => document.getElementById(id);
+const fail = e => { $('err').style.display = 'block'; $('err').textContent = String(e && e.message || e); console.error(e); };
+const fmt = x => Math.round(x).toLocaleString();
+const text = i => (labels[i] ? `<b>${esc(labels[i])}</b> ` : '') + esc(items[i]);
+const unit = () => labels.length ? 'verse' : 'sentence';
+const esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+
+let viz, items = [], labels = [], n = 0, runName = '', offset = 0, cursor = 0, playing = true, follow = false;
+let hover = -1, listKey = '', lastT = 0;
+const gridC = $('grid'), seriesC = $('series'), tip = $('tip');
+
+async function loadRun(name) {
+  runName = name;
+  const meta = await (await fetch(`runs/${name}/meta.json`)).json();
+  if (meta.items_url) Object.assign(meta, await (await fetch(meta.items_url)).json());
+  items = meta.items; labels = meta.labels || []; n = items.length;
+  $('series-title').textContent = `Rank of every ${unit()} as votes arrive`; $('y-rank').click(); offset = 0; cursor = 0; playing = true; listKey = '';
+  $('subtitle').textContent = `${meta.book.split('/').pop()} · ${fmt(n)} ${labels.length ? 'verses' : 'sentences'} · ${meta.model} · “${meta.prompt}”`;
+  if (viz) viz.free();
+  viz = new Viz(gridC, seriesC, n, Math.max(1, Math.round(n / 16)));
+  window.sortviz = viz;   // for poking at from the console
+  await poll();
+  history.replaceState({}, '', `?run=${encodeURIComponent(name)}`);
+}
+
+// Tail the append-only vote log with range requests.
+async function poll() {
+  if (!viz) return;
+  const name = runName;
+  try {
+    const head = await fetch(`runs/${name}/votes.bin`, { method: 'HEAD', cache: 'no-store' });
+    if (!head.ok || Number(head.headers.get('content-length')) < offset + 16) return;
+    const res = await fetch(`runs/${name}/votes.bin`, { headers: { Range: `bytes=${offset}-` }, cache: 'no-store' });
+    if (name !== runName || res.status === 416 || !res.ok) return;
+    let buf = new Uint8Array(await res.arrayBuffer());
+    if (res.status === 200) buf = buf.subarray(offset);   // server ignored the range
+    const whole = buf.length - buf.length % 16;
+    if (whole > 0) {
+      const atEnd = cursor >= viz.total_votes() && viz.total_votes() > 0;
+      viz.push_votes(buf.subarray(0, whole));
+      offset += whole;
+      if (atEnd) follow = true;
+    }
+  } catch (e) { /* run not started yet, or server restarting */ }
+}
+setInterval(poll, 2000);
+
+function size(c) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.round(c.clientWidth * dpr), h = Math.round(c.clientHeight * dpr);
+  if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+}
+
+function row(item, rank) {
+  const pinned = viz.pinned().includes(item) ? ' class="pinned"' : '';
+  return `<li data-item="${item}"${pinned}><span class="r">${rank}</span><span class="t">${text(item)}</span></li>`;
+}
+
+function updateLists(votes) {
+  const snapKey = `${Math.floor(votes / Math.max(1, Math.round(n / 16)))}|${viz.snapshots()}|${viz.pinned().join(',')}`;
+  if (snapKey === listKey) return;
+  listKey = snapKey;
+  const order = viz.order_at(votes);
+  const k = 12;
+  $('top').innerHTML = Array.from(order.slice(0, k), (it, i) => row(it, i + 1)).join('');
+  $('bottom').innerHTML = Array.from(order.slice(n - k), (it, i) => row(it, n - k + i + 1)).reverse().join('');
+  const pins = viz.pinned();
+  $('pins').innerHTML = pins.length
+    ? Array.from(pins, it => row(it, viz.item_at(it, votes)[0] + 1)).join('')
+    : '<li><span class="t" style="color:var(--text-2)">Click a line, a cell, or a sentence to pin it.</span></li>';
+}
+
+function frame(t) {
+  requestAnimationFrame(frame);
+  if (!viz) return;
+  try {
+    const dt = Math.min((t - lastT) / 1000, 0.1); lastT = t;
+    viz.compute(7);
+    const total = viz.total_votes(), frontier = viz.frontier();
+    if (follow) { cursor = frontier; if (frontier === total) follow = false; }
+    else if (playing) {
+      // 1× replays the whole log in about 40 seconds.
+      cursor += dt * Number($('speed').value) * Math.max(total, 1) / 40;
+    }
+    if (cursor >= frontier) { cursor = frontier; if (frontier === total && total > 0 && playing && !follow) setPlaying(false); }
+    size(gridC); size(seriesC);
+    viz.render(cursor, Math.max(total, 1), gridC.width, gridC.height, seriesC.width, seriesC.height);
+
+    const votes = Math.floor(cursor);
+    $('scrub').max = Math.max(total, 1);
+    if (document.activeElement !== $('scrub')) $('scrub').value = votes;
+    const computing = frontier < total ? ` · ranking ${Math.round(100 * frontier / total)}%` : '';
+    $('stat').textContent = `${fmt(votes)} / ${fmt(total)} votes · round ${viz.round_at(votes)}${computing}`;
+    const score = $('y-score').getAttribute('aria-pressed') === 'true';
+    $('y-top').textContent = score ? 'higher score' : '#1';
+    $('y-bot').textContent = score ? 'lower score' : `#${fmt(n)}`;
+    $('x-max').textContent = `${fmt(total)} votes`;
+    updateLists(votes);
+  } catch (e) { fail(e); viz = null; }
+}
+
+function setPlaying(on) { playing = on; $('play').textContent = on ? '⏸' : '▶'; }
+$('play').onclick = () => {
+  if (!playing && viz && cursor >= viz.total_votes()) cursor = 0;
+  follow = false; setPlaying(!playing);
+};
+$('scrub').oninput = e => { cursor = Number(e.target.value); follow = false; setPlaying(false); };
+$('run').onchange = e => loadRun(e.target.value).catch(fail);
+
+function toggle(a, b, fn) {
+  $(a).onclick = () => { $(a).setAttribute('aria-pressed', 'true'); $(b).setAttribute('aria-pressed', 'false'); fn(true); };
+  $(b).onclick = () => { $(b).setAttribute('aria-pressed', 'true'); $(a).setAttribute('aria-pressed', 'false'); fn(false); };
+}
+toggle('ord-rank', 'ord-book', on => viz && viz.set_rank_order(on));
+toggle('y-score', 'y-rank', on => {
+  if (viz) viz.set_score_mode(on);
+  $('series-title').textContent = `${on ? 'Score' : 'Rank'} of every ${unit()} as votes arrive${on ? ' (log scale)' : ''}`;
+});
+$('reset').onclick = () => viz && viz.grid_reset();
+
+// ---- pointer interaction -------------------------------------------
+const frac = (c, e) => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
+function showTip(e, html) {
+  tip.innerHTML = html; tip.style.display = 'block';
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  tip.style.left = Math.min(e.clientX + 14, innerWidth - w - 8) + 'px';
+  tip.style.top = Math.min(e.clientY + 14, innerHeight - h - 8) + 'px';
+}
+function hideTip() { tip.style.display = 'none'; hover = -1; if (viz) viz.set_highlight(-1); }
+const rankLine = item => { const [r, s] = viz.item_at(item, Math.floor(cursor)); return `#${fmt(r + 1)} of ${fmt(n)} · score ${s.toFixed(3)}× average`; };
+
+let drag = null;
+gridC.addEventListener('wheel', e => {
+  e.preventDefault(); if (!viz) return;
+  const [fx, fy] = frac(gridC, e);
+  viz.grid_zoom(fx, fy, Math.exp(-e.deltaY * 0.0025));
+}, { passive: false });
+gridC.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, moved: false }; gridC.setPointerCapture(e.pointerId); });
+gridC.addEventListener('pointerup', e => {
+  if (drag && !drag.moved && viz) {
+    const p = viz.grid_pick(...frac(gridC, e), Math.floor(cursor));
+    if (p.length) { viz.toggle_pin(p[0]); }
+  }
+  drag = null;
+});
+gridC.addEventListener('pointermove', e => {
+  if (!viz) return;
+  if (drag) {
+    const r = gridC.getBoundingClientRect();
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true;
+    if (drag.moved) { viz.grid_pan(dx / r.width, dy / r.height); drag.x = e.clientX; drag.y = e.clientY; hideTip(); return; }
+  }
+  const p = viz.grid_pick(...frac(gridC, e), Math.floor(cursor));
+  if (!p.length) return hideTip();
+  const [r, c, share] = p;
+  viz.set_highlight(r);
+  const verdict = Number.isNaN(share) ? 'not judged yet'
+    : `${(share * 100).toFixed(1)}% for the row sentence, ${(100 - share * 100).toFixed(1)}% for the column`;
+  showTip(e, `<div class="k">row · ${rankLine(r)}</div>${text(r)}<div class="k">column · ${rankLine(c)}</div>${text(c)}<div class="k">${verdict}</div>`);
+});
+gridC.addEventListener('pointerleave', hideTip);
+
+seriesC.addEventListener('pointermove', e => {
+  if (!viz) return;
+  const [fx, fy] = frac(seriesC, e);
+  const item = viz.series_pick(fx, fy, Math.max(viz.total_votes(), 1));
+  if (item < 0) return hideTip();
+  hover = item; viz.set_highlight(item);
+  showTip(e, `<div class="k">${rankLine(item)} · item ${fmt(item + 1)} in the book</div>${text(item)}`);
+});
+seriesC.addEventListener('pointerleave', hideTip);
+seriesC.addEventListener('click', () => { if (viz && hover >= 0) viz.toggle_pin(hover); });
+
+$('lists').addEventListener('pointerover', e => {
+  const li = e.target.closest('li[data-item]'); if (li && viz) viz.set_highlight(Number(li.dataset.item));
+});
+$('lists').addEventListener('pointerleave', () => viz && viz.set_highlight(-1));
+$('lists').addEventListener('click', e => {
+  const li = e.target.closest('li[data-item]'); if (li && viz) viz.toggle_pin(Number(li.dataset.item));
+});
+window.addEventListener('keydown', e => { if (e.code === 'Space' && e.target.tagName !== 'SELECT' && e.target.tagName !== 'BUTTON') { e.preventDefault(); $('play').click(); } });
+
+(async () => {
+  await init();
+  const runs = await (await fetch('runs.json')).json();
+  if (!runs.length) throw new Error('No runs yet. Start one:\n  sort-books run --book books/emma.txt');
+  $('run').innerHTML = runs.map(r => `<option>${esc(r)}</option>`).join('');
+  const want = new URLSearchParams(location.search).get('run');
+  const name = runs.includes(want) ? want : runs[0];
+  $('run').value = name;
+  await loadRun(name);
+  requestAnimationFrame(frame);
+})().catch(fail);
+</script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+{"book": "New Testament (KJV)", "model": "typesafe/jev-1.14", "prompt": "Which passage would an Anglican prefer?", "mirror": true, "items_url": "nt-items.json"}
