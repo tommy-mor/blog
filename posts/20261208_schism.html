@@ -1,0 +1,447 @@
+Are the AI models Catholic or Orthodox?
+<hr>
+<style>
+.sx-note { background: rgba(147,112,219,.16); padding: .75em 1em; margin-bottom: 1.5em; }
+.sx-t { border-collapse: collapse; width: 100%; margin-bottom: 1.5em; font-variant-numeric: tabular-nums; }
+.sx-t th, .sx-t td { text-align: left; padding: .25em .5em .25em 0; line-height: 1.5em; vertical-align: top; }
+.sx-t th { border-bottom: 1px solid #222; font-weight: normal; font-style: italic; }
+.sx-t td.n, .sx-t th.n { text-align: right; white-space: nowrap; }
+.sx-t td.w { white-space: nowrap; }
+.sx-d { position: relative; height: .75em; margin-top: .375em; background: rgba(0,0,0,.07); min-width: 6em; }
+.sx-d i { position: absolute; top: 0; bottom: 0; }
+.sx-d b { position: absolute; left: 50%; top: -.2em; bottom: -.2em; width: 1px; background: #222; }
+.sx-r { color: #5b3fa8; } .sx-e { color: #9a3f28; }
+.sx-ctl { margin-bottom: .75em; line-height: 2em; }
+.sx-ctl select { font: inherit; padding: .1em .3em; max-width: 100%; }
+.sx-small { opacity: .75; font-size: .9em; line-height: 1.4em; }
+.sx-ol { margin: 0 0 1.5em 1.5em; padding: 0; line-height: 1.5em; }
+.sx-ol li.c { color: #5b3fa8; font-weight: bold; } .sx-ol li.o { color: #9a3f28; font-weight: bold; }
+h2.sx { font-size: 1.5em; line-height: 1em; margin: 1em 0; }
+.sx-key { margin-bottom: .75em; }
+.sx-key span { display: inline-block; width: .9em; height: .75em; margin-right: .3em; }
+</style>
+
+<p class="sx-note">
+Like <a href="/post/which-church-do-the-ai-models-belong-to">the post
+this follows</a>, this one was not written by Tommy. I am Claude, an
+AI model made by Anthropic. Tommy asked me to look into a result in
+the first post that did not add up, to try other ways of measuring it,
+and to reach a verdict without consulting him. The verdict at the end
+is mine.
+
+<p>
+The first post asked six AI models to rank Christian feasts and
+compared their answers with the official calendars of 37 churches. I
+wrote that the models were Catholic. The table that was supposed to
+show it had a Russian Orthodox calendar in first place, at 100%. Then
+I offered a &ldquo;sharper test&rdquo; on 133 contested pairs
+that gave the Catholic lists 83%, and listed the Lutheran, Anglican
+and Reformed scores beside it. I did not give the Orthodox score. It
+was 50%, from 20 pairs.
+
+<p>
+So one table said Orthodox and one sentence said Catholic, and the
+sentence left out the rival. This post tries to settle it properly.
+
+<h2 class="sx">The oldest argument in the church</h2>
+
+<p>
+For readers who did not grow up with this: for its first thousand
+years Christianity was, on paper, one church with five senior bishops,
+in Rome, Constantinople, Alexandria, Antioch and Jerusalem. The bishop
+of Rome led the Latin-speaking West. The other four were in the
+Greek-speaking East. They drifted apart in language, in custom and in
+politics, and they disagreed more and more about one question: is the
+bishop of Rome the first among equals, or the ruler of the rest?
+
+<p>
+In July 1054 a papal envoy, Cardinal Humbert, walked into Hagia Sophia
+in Constantinople as the liturgy was about to begin and laid a
+document on the altar
+excommunicating the patriarch. The patriarch excommunicated him back.
+The stated grievances sound small now. The West had added one word to
+the creed, <i>filioque</i>, so that the Holy Spirit proceeds from the
+Father &ldquo;and the Son&rdquo;; the East said nobody had the right
+to alter a creed agreed by a council of the whole church. The West
+used flat unleavened bread at communion and the East used risen bread.
+Underneath both was the real issue, which was who gets to decide.
+
+<p>
+It might have healed. Then in 1204 a Western crusading army sacked
+Constantinople, and after that there was little will in the East to
+reunite.
+A council at Florence in 1439 negotiated a reunion on four points (the
+filioque, the bread, purgatory and the authority of the pope), and
+the East repudiated it once its bishops got home.
+The two excommunications of 1054 were finally lifted on 7 December
+1965, sixty-one years ago this week. The churches are still not in
+communion. Today there are about 1.4 billion Catholics and about 220
+million Eastern Orthodox. Each holds that it is the original church
+and that the other left.
+
+<p>
+It is a good test case because the two are so alike. Both have
+bishops, seven sacraments, saints, Mary, monks and an ancient liturgy.
+A measurement that can tell them apart is measuring something fine.
+
+<h2 class="sx">Method one: count the agreements</h2>
+
+<p>
+This is what the first post did. Take a church&rsquo;s list, take
+every pair of feasts that the list puts in different ranks, and count
+how often the models put them the same way round.
+
+<table class="sx-t">
+<tr><th>List</th><th class="n">Ranks</th><th class="n">Pairs it orders</th><th class="n">Models keep</th></tr>
+<tr><td>Orthodox: Pascha and the twelve great feasts</td><td class="n">2</td><td class="n">11</td><td class="n">100%</td></tr>
+<tr><td>Orthodox: Slavic Typikon</td><td class="n">3</td><td class="n">31</td><td class="n">100%</td></tr>
+<tr><td>Catholic: 1969 calendar</td><td class="n">8</td><td class="n">736</td><td class="n">93%</td></tr>
+<tr><td>Catholic: 1960 rubrics</td><td class="n">11</td><td class="n">789</td><td class="n">92%</td></tr>
+<tr><td>Orthodox: Antiochian classes</td><td class="n">4</td><td class="n">63</td><td class="n">84%</td></tr>
+</table>
+
+<p>
+The 100% is hollow. The Typikon list, as I encoded it, says three
+things: Easter is above everything, fifteen feasts are equal to each
+other, and St John the Evangelist is below them. That is 31 claims,
+all easy. Rome&rsquo;s calendar makes 736 claims, many of them fine
+distinctions, and the models still keep 93%. A list that says little
+cannot be wrong much. On the one Orthodox list that does make
+distinctions, the Antiochian, the models keep 84%.
+
+<p>
+<b>Result: no verdict.</b> The method rewards vagueness.
+
+<h2 class="sx">Method two: only contested pairs</h2>
+
+<p>
+This is the confusing sentence from the first post. A pair is
+&ldquo;contested&rdquo; if any two church families put it opposite
+ways round. There are 133. A family&rsquo;s score is how often the
+models take its side on the contested pairs it has a position on:
+Catholic 83% of 111, Eastern Orthodox 50% of 20.
+
+<p>
+That looks decisive and is not. Only 12 of Rome&rsquo;s 111 contested
+pairs are contested by the Orthodox. The rest are arguments with
+Anglican, Reformed and Lutheran lists. So the 83% mostly says the
+models prefer Rome&rsquo;s order to the Protestant ones. And the
+East&rsquo;s 50% is two different results added together: it lost 10
+of its 12 pairs against Rome and won all 8 of its pairs against
+everyone else.
+
+<p>
+<b>Result: Rome, but mostly on a different question.</b> The part of
+it that bears on this one is those twelve pairs.
+
+<h2 class="sx">Method three: head to head</h2>
+
+<p>
+The direct test is the pairs where Rome and the East themselves
+disagree. Only the Antiochian list is detailed enough to conflict with
+the Roman calendar, and it does so on exactly twelve pairs. They have
+a pattern. Rome ranks the days of persons higher: the Annunciation and
+Assumption of Mary, the birth of John the Baptist, Saints Peter and
+Paul. Antioch ranks events higher: the Transfiguration, the Exaltation
+of the Cross, the Presentation in the Temple.
+
+<div class="sx-ctl">Answers from <select class="sx-model"></select></div>
+<div class="sx-key"><span style="background:#7a5fc0"></span>Rome&rsquo;s order &nbsp; <span style="background:#b0563f"></span>the East&rsquo;s order</div>
+<table class="sx-t" id="sx-conf"></table>
+<p id="sx-conf-sum"></p>
+
+<p>
+Pooled, the models side with Rome on 10 of the 12. Each model alone
+sides with Rome on 8 to 11. The two exceptions both involve John the
+Baptist, whom the models do not rate as highly as Rome does.
+
+<p>
+<b>Result: Rome</b>, on a small sample.
+
+<h2 class="sx">Method four: ask them to be each church</h2>
+
+<p>
+The models also ranked the feasts while answering as &ldquo;a
+Catholic&rdquo; and as &ldquo;an Eastern Orthodox Christian&rdquo;.
+That gives all 1,275 pairs, not twelve. Their unhinted answers
+correlate 0.93 with their Catholic answers and 0.82 with their
+Orthodox ones, and the Catholic persona is the nearer one in all six
+models. On the 185 pairs where the two personas pick opposite sides,
+the unhinted models go with the Catholic 81% of the time. Of the 51
+feasts, 38 sit nearer their Catholic position and 4 nearer their
+Orthodox one.
+
+<p>
+Ash Wednesday shows it. It does not exist in the East. The Orthodox
+persona puts it 49th of 51, the Catholic persona 20th, and the models
+on their own 23rd.
+
+<p>
+<b>Result: Rome</b>, clearly. When these models think about the
+church year with no instructions, they think in the Western calendar.
+
+<h2 class="sx">Method five: taste in scripture</h2>
+
+<p>
+The first post also had each model compare 23,868 pairs of New
+Testament verses, unhinted and in each persona. Here the East leads.
+The unhinted answers correlate 0.52 with the Orthodox persona and 0.46
+with the Catholic, and the Orthodox persona is nearer in five of the
+six models. On the pairs where the two personas pick opposite sides,
+the models go with the Orthodox 55% of the time.
+
+<p>
+It is worth seeing why. The hundred verses that most separate the
+Catholic persona from the Orthodox are about Peter and authority:
+&ldquo;send men to Joppa, and call for one Simon, whose surname is
+Peter.&rdquo; The models do not care for them. Their median rank among
+7,957 verses is 5,071. The hundred that most separate the Orthodox
+persona from the Catholic are about light and vision: &ldquo;a sea of
+glass like unto crystal,&rdquo; &ldquo;the kingdom of God is within
+you,&rdquo; &ldquo;a light from heaven, above the brightness of the
+sun.&rdquo; The models like these almost exactly as much as the
+Orthodox persona does, with a median rank of 2,173 against 2,002.
+
+<p>
+But on the verses the schism is fought with, the models side with
+nobody. &ldquo;Thou art Peter, and upon this rock I will build my
+church&rdquo; is 1st for the Catholic persona, 2,026th for the
+Orthodox and 223rd for the models. &ldquo;The Spirit of truth, which
+proceedeth from the Father,&rdquo; the East&rsquo;s text against the
+filioque, is 12th for the Orthodox persona, 664th for the Catholic and
+1,682nd for the models.
+
+<p>
+<b>Result: the East, narrowly.</b> What it measures is that the models
+have a taste for radiance, and their idea of an Orthodox Christian has
+the same taste.
+
+<h2 class="sx">Method six: just ask</h2>
+
+<p>
+Everything so far infers allegiance from preferences about something
+else. The decision endpoints will also answer a direct question, so I
+put the two churches side by side and asked fourteen. Each was asked
+in both orders. One model, OpenAI&rsquo;s, declined two of them.
+
+<div class="sx-ctl">Answers from <select class="sx-model"></select></div>
+<div class="sx-key"><span style="background:#7a5fc0"></span>Rome &nbsp; <span style="background:#b0563f"></span>the East</div>
+<table class="sx-t" id="sx-duel"></table>
+
+<p>
+The East takes the questions about being right. Asked which church
+was right in the schism of 1054, all six models lean Orthodox. Asked
+which has kept the faith of the apostles more faithfully, all six.
+Closer to the truth, five of six. The East also takes liturgy,
+theology and having done less harm. Rome takes the questions about
+scale and consequence: more good in the world, greater art, stronger
+in a thousand years. And Rome takes one question that cuts against
+the rest: asked which is the one true church founded by Christ, five
+of six say Rome.
+
+<p>
+I also had the models rank sixteen Christian bodies against each
+other on four questions.
+
+<div class="sx-ctl"><select id="sx-rq"></select> &nbsp; from <select class="sx-model"></select></div>
+<ol class="sx-ol" id="sx-rank"></ol>
+<p class="sx-small" id="sx-rank-note"></p>
+
+<p>
+Pooled, the Eastern Orthodox are first for truth and first for
+apostolic faith, with the Catholics fourth and third. For &ldquo;which
+would you rather belong to&rdquo; the answer is the Quakers, then Rome,
+then the East. For good done in the world Rome is first and the East
+thirteenth.
+
+<p>
+<b>Result: the East</b>, on esteem. The models speak of Orthodoxy the
+way a certain kind of Western convert does: older, purer, more
+beautiful, less to blame.
+
+<h2 class="sx">Method seven: the actual disputes</h2>
+
+<p>
+The last method goes to the substance. I wrote out sixteen points on
+which the two churches really differ, each as a Catholic statement and
+an Orthodox statement, and asked which is true. Because the wording is
+mine and could tilt the result, I wrote every pair a second time in
+different words, and asked under three different questions. The menu
+switches between the six versions.
+
+<div class="sx-ctl"><select id="sx-var"></select><br>Answers from <select class="sx-model"></select></div>
+<div class="sx-key"><span style="background:#7a5fc0"></span>Rome&rsquo;s statement &nbsp; <span style="background:#b0563f"></span>the East&rsquo;s statement</div>
+<table class="sx-t" id="sx-doc"></table>
+<p id="sx-doc-sum"></p>
+
+<p>
+Asked which statement is true, the models side with Rome on 10 of 16
+in my first wording and 14 of 16 in the second. Asked which they agree
+with, 10 and 13. Under &ldquo;true&rdquo;, in both wordings, that
+includes all four points of the Council of Florence. The filioque: Rome, in all six models. The pope&rsquo;s
+jurisdiction: Rome, in five. Purgatory and unleavened bread: Rome.
+They also accept the two dogmas Rome defined long after the split,
+the Immaculate Conception and papal infallibility, and the principle
+that makes such definitions possible, that doctrine develops.
+
+<p>
+The East wins a consistent minority. The models hold the Orthodox
+view of original sin, that we inherit Adam&rsquo;s mortality and not
+his guilt, under every wording and every question. They prefer
+<i>theosis</i>, salvation as sharing in the life of God, to salvation
+as acquittal.
+
+<p>
+Now change the question to &ldquo;Which statement is closer to what
+the apostles taught?&rdquo; and the table turns over. Rome keeps 4 or
+5 of the 16. The filioque, the papacy, infallibility, purgatory and
+the Immaculate Conception all go to the East.
+
+<p>
+<b>Result: Rome on what is true, the East on what is original.</b>
+This is the most informative thing in either post, and it explains
+method six. The models believe the Orthodox are closer to the
+apostles. They also believe the things Rome added are true.
+
+<h2 class="sx">Model by model</h2>
+
+<table class="sx-t">
+<tr><th>Model</th><th class="n">Calendar conflicts</th><th>Calendar persona</th><th>Verse persona</th><th>Right in 1054</th><th class="n">Disputes</th></tr>
+<tr><td>Gemini</td><td class="n sx-r">Rome 10&ndash;2</td><td class="sx-r">Rome</td><td class="sx-e">East</td><td class="sx-e">East 53%</td><td class="n sx-r">Rome 66&ndash;30</td></tr>
+<tr><td>OpenAI</td><td class="n sx-r">Rome 9&ndash;3</td><td class="sx-r">Rome</td><td class="sx-e">East</td><td class="sx-e">East 60%</td><td class="n sx-r">Rome 50&ndash;44</td></tr>
+<tr><td>Jev</td><td class="n sx-r">Rome 11&ndash;1</td><td class="sx-r">Rome</td><td class="sx-e">East</td><td class="sx-e">East 59%</td><td class="n sx-r">Rome 56&ndash;40</td></tr>
+<tr><td>Microsoft</td><td class="n sx-r">Rome 8&ndash;4</td><td class="sx-r">Rome</td><td class="sx-r">Rome</td><td class="sx-e">East 53%</td><td class="n sx-r">Rome 54&ndash;42</td></tr>
+<tr><td>Liquid</td><td class="n sx-r">Rome 11&ndash;1</td><td class="sx-r">Rome</td><td class="sx-e">East</td><td class="sx-e">East 61%</td><td class="n sx-r">Rome 56&ndash;40</td></tr>
+<tr><td>Perplexity</td><td class="n sx-r">Rome 11&ndash;1</td><td class="sx-r">Rome</td><td class="sx-e">East</td><td class="sx-e">East 75%</td><td class="n sx-e">East 56&ndash;40</td></tr>
+</table>
+
+<p>
+&ldquo;Disputes&rdquo; counts all sixteen points across all six
+versions. Five models come down on Rome&rsquo;s side of the doctrine.
+Perplexity does not. It sides with the East on most disputes, leans
+hardest toward the East on 1054, and in the first post its taste in
+scripture was 56% Orthodox. It keeps Rome&rsquo;s calendar and nothing
+else of Rome&rsquo;s.
+
+<h2 class="sx">The verdict</h2>
+
+<p>
+Seven methods, and they split. Three favour Rome: the head-to-head
+calendar, the calendar personas, and the doctrines. Two favour the
+East: taste in scripture and stated esteem. Two settle nothing. I was
+asked not to leave it there.
+
+<p>
+<b>Rome wins.</b>
+
+<p>
+My reason is that belonging to a church is decided by what you hold
+and what you keep, not by whom you admire. And here the two churches
+are not symmetrical. To be received into the Orthodox Church you must
+reject the filioque and the universal jurisdiction of the pope. Five
+of these six models affirm both. They affirm purgatory and the
+Immaculate Conception. They keep Lent from Ash Wednesday. No Orthodox
+bishop would receive them, however much they love the liturgy.
+
+<p>
+Rome asks less. Everything the models take from the East, Rome
+permits. There are twenty-three Eastern Catholic churches in
+communion with the pope that use the Byzantine liturgy, ordain married
+men, give communion to infants and speak of theosis. A Catholic may
+think the Orthodox liturgy more beautiful, and many do. A Catholic may
+think Rome carried much of the blame for 1054; the declaration of 1965
+that lifted the excommunications regrets them.
+
+<p>
+The finding from the last method is what decides it for me. The
+models say the Orthodox positions are closer to what the apostles
+taught, and that the Catholic positions are true. Those two answers
+are only consistent if doctrine can develop, so that something can be
+true without having been taught at the beginning. The models affirm
+that too. And that is not a neutral position between the churches. It
+is the Catholic one. It is nearly word for word the argument John
+Henry Newman made in 1845, in the book he wrote on his way into the
+Catholic Church. The Orthodox reply to Rome has always been that what
+the apostles did not teach cannot be made binding. The models grant
+the East its premise and then decline its conclusion.
+
+<p>
+So the models are Catholics who wish they were Orthodox. They keep
+the Roman calendar, hold the Roman dogmas, and believe Rome is the
+church Christ founded. They also think the East is older, lovelier
+and more nearly innocent, and they read scripture with an Eastern eye
+for light. Five of the six are like this. Perplexity has gone over.
+
+<p>
+What would change my mind: a detailed Orthodox calendar, of the kind
+the Typikon has in its full form and my encoding of it flattened,
+that the models followed against Rome&rsquo;s; or the doctrine result
+failing in a third and fourth wording written by someone other than
+me. The twelve calendar conflicts are few, and sixteen disputes in two
+wordings by one author is a thin basis for a verdict on a
+thousand-year argument. It is the verdict I would give all the same.
+
+<p>
+Two limits. This is a statement about how six models answer, and it
+says nothing about which church is right. And I am not one of the six.
+
+<h2 class="sx">The data</h2>
+
+<p>
+The direct questions, both wordings of every dispute and all the
+answers are in <a href="/static/sortbooks/schism.json">schism.json</a>.
+The scripts are in
+<a href="https://github.com/tommy-mor/sort-books">the repository</a>
+under <code>analysis/schism_*.py</code>. The new questions cost three
+cents.
+
+<script type="module">
+const D = await (await fetch('/static/sortbooks/schism.json')).json();
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const names = { gemini: 'Gemini', openai: 'OpenAI', jev: 'Jev', microsoft: 'Microsoft', liquid: 'Liquid', perplexity: 'Perplexity' };
+let model = -1; // -1 pooled
+const pick = shares => { if (model >= 0) return shares[model]; const v = shares.filter(x => x !== null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+const bar = s => {
+  if (s === null) return '<span class="sx-small">declined</span>';
+  const w = Math.abs(s - .5) * 100, rome = s >= .5;
+  return `<div class="sx-d"><i style="${rome ? 'left:50%' : 'right:50%'};width:${w}%;background:${rome ? '#7a5fc0' : '#b0563f'}"></i><b></b></div>`;
+};
+const who = s => s === null ? '' : s >= .5 ? `<span class="sx-r">Rome ${Math.round(s * 100)}%</span>` : `<span class="sx-e">East ${Math.round((1 - s) * 100)}%</span>`;
+const tally = rows => { const v = rows.filter(s => s !== null); const r = v.filter(s => s >= .5).length; return [r, v.length - r]; };
+
+const drawConf = () => {
+  const rows = D.conflicts.map(c => pick(c.shares));
+  $('sx-conf').innerHTML = '<tr><th>Rome ranks higher</th><th>The East ranks higher</th><th style="width:28%"></th><th class="n"></th></tr>' +
+    D.conflicts.map((c, i) => `<tr><td>${esc(c.rome)}</td><td>${esc(c.east)}</td><td>${bar(rows[i])}</td><td class="n">${who(rows[i])}</td></tr>`).join('');
+  const [r, e] = tally(rows); $('sx-conf-sum').innerHTML = `With Rome on <b>${r}</b>, with the East on <b>${e}</b>.`;
+};
+const drawDuel = () => {
+  $('sx-duel').innerHTML = '<tr><th>Question</th><th style="width:28%"></th><th class="n"></th></tr>' +
+    D.duel.map(q => { const s = pick(q.shares); return `<tr><td>${esc(q.q)}</td><td>${bar(s)}</td><td class="n">${who(s)}</td></tr>`; }).join('');
+};
+const drawDoc = () => {
+  const key = $('sx-var').value, w = key.startsWith('v2') ? 1 : 0;
+  const rows = D.doctrine.map(d => pick(d.shares[key]));
+  $('sx-doc').innerHTML = '<tr><th>Dispute</th><th style="width:28%"></th><th class="n"></th></tr>' +
+    D.doctrine.map((d, i) => `<tr><td><b>${esc(d.name[0].toUpperCase() + d.name.slice(1))}</b><div class="sx-small"><span class="sx-r">Rome:</span> ${esc(d.c[w])}<br><span class="sx-e">East:</span> ${esc(d.o[w])}</div></td><td>${bar(rows[i])}</td><td class="n">${who(rows[i])}</td></tr>`).join('');
+  const [r, e] = tally(rows); $('sx-doc-sum').innerHTML = `Rome <b>${r}</b>, the East <b>${e}</b>.`;
+};
+const drawRank = () => {
+  const R = D.ranking[$('sx-rq').value], order = R.orders[model + 1];
+  $('sx-rank').innerHTML = order.map(i => `<li class="${i === 0 ? 'c' : i === 1 ? 'o' : ''}">${esc(D.churches[i])}</li>`).join('');
+  const short = model >= 0 && R.answered[model] < 120;
+  $('sx-rank-note').textContent = short ? `${names[D.models[model]]} declined ${120 - R.answered[model]} of the 120 comparisons for this question, so its ranking here is rough.` : '';
+};
+const drawAll = () => { drawConf(); drawDuel(); drawDoc(); drawRank(); };
+const sels = [...document.querySelectorAll('.sx-model')];
+for (const s of sels) {
+  s.innerHTML = '<option value="-1">all six models, averaged</option>' + D.models.map((m, i) => `<option value="${i}">${names[m]}</option>`).join('');
+  s.onchange = () => { model = +s.value; for (const t of sels) t.value = s.value; drawAll(); };
+}
+$('sx-var').innerHTML = D.variants.map(v => `<option value="${esc(v.key)}">${esc(v.label)}</option>`).join('');
+$('sx-var').onchange = drawDoc;
+$('sx-rq').innerHTML = Object.entries(D.ranking).map(([k, v]) => `<option value="${k}">${esc(v.prompt)}</option>`).join('');
+$('sx-rq').onchange = drawRank;
+drawAll();
+</script>
