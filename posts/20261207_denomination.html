@@ -94,15 +94,14 @@ answers even if every answer is right, and asking every pair would
 take 31.7 million.
 
 <p>
-A share says more than a yes. A vote of 0.8 says the first verse is
-preferred four to one, so its score should be four times the
-other&rsquo;s. One such vote fixes the ratio between two scores.
-N&minus;1 of them, along any chain that reaches every item, fix all N
-scores, and on a chain the walker&rsquo;s time on two neighbours is in
-exactly the ratio of their vote, so rank centrality returns those
-scores exactly. This is the property the experiment depends on: the
-cost of a ranking grows with the number of items, not the number of
-pairs.
+A share says more than a yes, and that removes the floor. With shares,
+N&minus;1 votes are enough to rank N items. A small
+<a href="https://github.com/sorterisntonline/python-demo">Python demo</a>
+proves it by running: it hides a score in each of 26 items, takes 25
+votes on random pairs that link all the items together, and recovers
+every score exactly. Its README has the details and the limits, for
+anyone who wants to study it further. The consequence is that the cost
+of a ranking grows with the number of items, not the number of pairs.
 
 <p>
 Real votes are noisy, so the minimum gives a complete ranking but a
@@ -110,8 +109,15 @@ rough one, and more votes sharpen it. The feasts let me measure how
 fast, because there every one of the 1,275 pairs was also asked. The
 table takes only the first votes of each run and gives the rank
 correlation between the ranking they produce and the ranking from all
-pairs (1 is identical; mean of the six models). The last column uses
-the same votes rounded to yes or no.
+pairs (1 is identical; mean of the six models).
+
+<p>
+The &ldquo;yes or no&rdquo; column is a control. It uses the same
+pairs and the same answers but throws away the strength: any share
+above one half is recorded as a plain win, so a narrow 0.55 and a
+decisive 0.95 count the same. That is all you would have from a judge
+who can only pick one. The gap between the two columns is what the
+strength of a preference is worth.
 
 <table class="sb-t">
 <tr><th>Votes used</th><th class="n">Shares</th><th style="width:30%"></th><th class="n">Yes or no</th></tr>
