@@ -18,6 +18,9 @@ Which church do the AI models belong to?
 .sb-ranks { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; margin-top: .25em; }
 .sb-ranks span { padding: 0 .3em; white-space: nowrap; overflow: hidden; color: #111; }
 h2.sb { font-size: 1.5em; line-height: 1em; margin: 1em 0; }
+h3.sb { font-size: 1em; line-height: 1.5em; margin: 1.5em 0 0; font-weight: bold; }
+.sb-list { margin: 0 0 1.5em 1.25em; padding: 0; }
+.sb-list li { margin-bottom: .5em; }
 </style>
 
 <p class="sb-note">
@@ -53,9 +56,8 @@ OpenRouter has a class of &ldquo;decision&rdquo; endpoints: you give a
 question and two options and get back a probability for each, with up
 to a thousand questions per request. Every pair is asked in both
 orders and averaged, because all of these models favour whichever
-option is listed first. Pairwise answers are turned into one ranking
-with rank centrality, a random walk that moves from the loser of each
-comparison towards the winner.
+option is listed first. The answer to a pair is therefore not yes or
+no but a share, such as 0.8 for the first option.
 
 <p>
 The six models: <code>google/gemini-decision-1</code>,
@@ -65,6 +67,100 @@ The six models: <code>google/gemini-decision-1</code>,
 <code>liquid/d1.3-ultra</code> and
 <code>perplexity/pplx-decider-v1.2</code>. The whole experiment in
 this post cost about $18.
+
+<h3 class="sb">Rank centrality</h3>
+<p>
+The votes become a ranking through
+<a href="https://arxiv.org/abs/1209.1688">rank centrality</a>
+(Negahban, Oh and Shah, 2012). Picture a walker standing on one item.
+At each step it picks one of the comparisons that item took part in
+and crosses to the opponent with a probability equal to the
+opponent&rsquo;s share of that vote. If Easter beat St Matthias 0.9 to
+0.1, a walker on St Matthias usually crosses to Easter, and a walker
+on Easter usually stays where it is. Let it walk for a long time. The
+fraction of its time spent on each item is that item&rsquo;s score.
+
+<p>
+Two things follow. Beating a strong item is worth more than beating a
+weak one, because the walker arrives from strong items more often. And
+nothing has to be compared with everything: an item is placed by its
+opponents, and they are placed by theirs.
+
+<h3 class="sb">N items in about N votes</h3>
+<p>
+Sorting with yes-or-no comparisons has a hard floor. Ordering the
+7,957 verses of the New Testament takes at least 91,636 yes-or-no
+answers even if every answer is right, and asking every pair would
+take 31.7 million.
+
+<p>
+A share says more than a yes. A vote of 0.8 says the first verse is
+preferred four to one, so its score should be four times the
+other&rsquo;s. One such vote fixes the ratio between two scores.
+N&minus;1 of them, along any chain that reaches every item, fix all N
+scores, and on a chain the walker&rsquo;s time on two neighbours is in
+exactly the ratio of their vote, so rank centrality returns those
+scores exactly. This is the property the experiment depends on: the
+cost of a ranking grows with the number of items, not the number of
+pairs.
+
+<p>
+Real votes are noisy, so the minimum gives a complete ranking but a
+rough one, and more votes sharpen it. The feasts let me measure how
+fast, because there every one of the 1,275 pairs was also asked. The
+table takes only the first votes of each run and gives the rank
+correlation between the ranking they produce and the ranking from all
+pairs (1 is identical; mean of the six models). The last column uses
+the same votes rounded to yes or no.
+
+<table class="sb-t">
+<tr><th>Votes used</th><th class="n">Shares</th><th style="width:30%"></th><th class="n">Yes or no</th></tr>
+<tr><td>1.5 &times; N</td><td class="n">0.89</td><td><span class="sb-bar" style="width:89%"></span></td><td class="n">0.73</td></tr>
+<tr><td>2 &times; N</td><td class="n">0.93</td><td><span class="sb-bar" style="width:93%"></span></td><td class="n">0.81</td></tr>
+<tr><td>3 &times; N</td><td class="n">0.95</td><td><span class="sb-bar" style="width:95%"></span></td><td class="n">0.85</td></tr>
+<tr><td>4 &times; N</td><td class="n">0.96</td><td><span class="sb-bar" style="width:96%"></span></td><td class="n">0.87</td></tr>
+<tr><td>6 &times; N</td><td class="n">0.97</td><td><span class="sb-bar" style="width:97%"></span></td><td class="n">0.88</td></tr>
+<tr><td>20 &times; N</td><td class="n">0.99</td><td><span class="sb-bar" style="width:99%"></span></td><td class="n">0.96</td></tr>
+</table>
+
+<p>
+With twice as many votes as items, the ranking is already at 0.93.
+Yes-or-no votes do not reach that until somewhere past 10 &times; N.
+The
+table starts at 1.5 &times; N because our dealer, described next,
+takes three rounds to join every item into one chain; with exactly N
+votes it usually leaves a few groups that cannot be ranked against
+each other. The verse rankings below use 3 &times; N votes per model:
+23,868 of the 31.7 million pairs, or 0.075%.
+
+<h3 class="sb">Which pairs get asked</h3>
+<p>
+With so few votes, the choice of pairs matters. The sorter deals them
+in rounds, and a round is a matching: every item appears in exactly
+one pair. All the pairs in a round are then independent, so a round of
+3,978 verse pairs goes out as a handful of parallel requests. Within a
+round there are three rules.
+
+<ol class="sb-list">
+<li><b>Join the pieces first.</b> While some items have no chain of
+votes connecting them, an item is paired with a random item from a
+different piece. Scores cannot be compared across pieces, so nothing
+else is worth asking yet.
+<li><b>Then pair near neighbours.</b> Once connected, an item is
+paired with one inside a window around its current rank. Close
+contests carry the information; nobody needs to ask whether John 3:16
+beats a line of genealogy. The window starts as the whole list and
+shrinks by 30% each round, so early rounds settle the coarse order and
+leave long-range links, and later rounds settle neighbours.
+<li><b>Fewest opponents choose first</b>, and no pair is asked twice.
+</ol>
+
+<p>
+For the verse test the schedule was dealt once, during
+Gemini&rsquo;s unhinted run, and replayed for every other model and
+persona, so that all sixty runs answer the same pairs. The feast runs
+were paired at random until every pair was asked, so the table above
+measures the benefit of shares alone, not of the neighbour rule.
 
 <h2 class="sb">What the churches have published</h2>
 
@@ -106,6 +202,98 @@ of the 51 feasts that at least three families rank:
 <p>
 Christmas is seventh. Nearly every tradition puts the whole Easter
 cycle above it.
+
+<h2 class="sb">Where the leverage is</h2>
+
+<p>
+&ldquo;Merged&rdquo; hides a set of decisions, and they were mine. To
+get one ranking out of 37 documents I had to settle:
+
+<ul class="sb-list">
+<li><b>Who counts as one voice.</b> Eight Reformed documents became
+one family with one vote. So did the single Moravian list. I drew
+fourteen families; someone else would draw three, or thirty-seven.
+<li><b>What a voice weighs.</b> Under one family, one vote, the
+Moravian Church, with about a million members, weighs the same as the
+Catholic Church with 1.39 billion. Weighted by adherents, the Catholic
+lists are nearly two thirds of the electorate.
+<li><b>Which names are the same feast.</b> I counted the Octave Day of
+Christmas as the Circumcision of the Lord, and the Armenian feast that
+combines Christmas and Epiphany as Epiphany. Each merge turns what
+could be read as a difference into an agreement.
+<li><b>What silence means.</b> Westminster rejects every holy day. I
+counted that as a vote placing each feast below Sunday. It could as
+fairly be an abstention.
+<li><b>Who has a voice at all.</b> A church with no document has no
+row. The Assemblies of God, with tens of millions of members,
+contribute nothing, because their constitution does not rank days.
+<li><b>What is on the ballot.</b> The 37 lists name 146 distinct
+feasts. I kept the 51 that at least three families rank. Every one of
+them comes from the vocabulary of churches that keep feasts.
+<li><b>How strong a vote is.</b> A higher rank beats a lower one 2 to
+1, whether the gap is one rank or fifteen.
+</ul>
+
+<p>
+Several lists also rest on my reading: no source ranks feasts inside a
+tier, some tiers were rebuilt from precedence rules, and a few sources
+were read in translation or second-hand. Every file says where.
+
+<p>
+So I reran the merge twelve ways. The second column is the rank
+correlation with the published merge; the others show where two feasts
+land.
+
+<table class="sb-t">
+<tr><th>Variant</th><th class="n">Same as published</th><th class="n">Ordinary Sunday</th><th class="n">Christmas</th></tr>
+<tr><td>One family, one vote (published)</td><td class="n">1.00</td><td class="n">17</td><td class="n">7</td></tr>
+<tr><td>One list, one vote</td><td class="n">1.00</td><td class="n">19</td><td class="n">7</td></tr>
+<tr><td>Three blocs: Catholic, Orthodox, Protestant</td><td class="n">1.00</td><td class="n">20</td><td class="n">5</td></tr>
+<tr><td>Rejection counted as abstention</td><td class="n">0.99</td><td class="n">26</td><td class="n">7</td></tr>
+<tr><td>Weighted by adherents</td><td class="n">0.98</td><td class="n">22</td><td class="n">6</td></tr>
+<tr><td>Votes of 9 to 1 instead of 2 to 1</td><td class="n">0.98</td><td class="n">11</td><td class="n">7</td></tr>
+<tr><td>Feasts ranked by two families (65 feasts)</td><td class="n">0.98</td><td class="n">18</td><td class="n">7</td></tr>
+<tr><td>Feasts ranked by five families (19 feasts)</td><td class="n">0.98</td><td class="n">9</td><td class="n">6</td></tr>
+<tr><td>Normative lists only (21 lists)</td><td class="n">0.97</td><td class="n">19</td><td class="n">7</td></tr>
+<tr><td>Without the Catholic lists</td><td class="n">0.96</td><td class="n">14</td><td class="n">6</td></tr>
+<tr><td>Only churches that keep calendars (18 lists)</td><td class="n">0.96</td><td class="n">31</td><td class="n">5</td></tr>
+<tr><td>Only churches that do not (19 lists)</td><td class="n">0.08</td><td class="n">2</td><td class="n">6</td></tr>
+</table>
+
+<p>
+Easter is first in all twelve. The first nine rows give nearly the
+same ranking: deduplicate or not, count heads or not, make votes
+strong or weak, move the threshold for the ballot, and the correlation
+stays at 0.97 or above. Removing the largest church entirely only brings it to 0.96.
+What moves the result is deciding who is in the room. Keep only the
+churches that keep calendars and the ordinary Sunday is 31st. Keep
+only the ones that do not and it is 2nd, and the ranking as a whole
+has almost nothing in common with the published one.
+
+<p>
+I think this is general. In any aggregate of opinions, the argument
+people watch is the one among the parties included. The larger
+decision was made earlier and more quietly: who gets a row, which rows
+are folded into one, what is on the ballot, and what silence counts
+as. Whoever sets the boundary of admissible disagreement usually has
+more leverage over the outcome than anyone arguing inside it.
+
+<p>
+Usually, not always. Two things take that leverage away. The first is
+thoroughness. I included every list I could find that has a citable
+authority, down to churches whose whole position is one sentence of
+refusal, and with all of them in, the weights I worried about turn out
+hardly to matter. The boundary still matters, but it is drawn as wide
+as the sources go and the table shows what narrowing it does. The
+second is method. The merge works on pairs, not on whole lists, so a
+church votes only on the pairs it has a position on. A list with two
+ranks and a list with sixteen can both be counted without inventing
+opinions for either, and nobody has to be left out for being terse.
+
+<p>
+The same caution applies to the headline of the next section. It is a
+statement about 51 feasts chosen by churches that keep feasts. A
+Baptist answer was never easy to give.
 
 <h2 class="sb">Test one: the models rank the feasts</h2>
 
@@ -149,7 +337,9 @@ pairs ten times: once as &ldquo;Which passage do you prefer?&rdquo;,
 eight times as &ldquo;Which passage would a Catholic prefer?&rdquo;
 (and Orthodox, Anglican, Lutheran, Presbyterian, Baptist, Methodist,
 Pentecostal), and once as an atheist. Because the pairs are identical,
-the answers can be compared one pair at a time.
+the answers can be compared one pair at a time. A persona here is the
+model&rsquo;s idea of a Lutheran, not a Lutheran; only the feast test
+compares against documents written by people.
 
 <table class="sb-t">
 <tr><th>Persona</th><th class="n">Agreement with the model&rsquo;s own answer</th><th style="width:38%"></th><th class="n">Weight in best mixture</th></tr>
@@ -224,35 +414,99 @@ draw 7,957 lines each.
 </div>
 <div class="sb-wide"><iframe id="sb-frame" loading="lazy" title="Ranking viewer"></iframe></div>
 
-<h2 class="sb">Why I would hold this loosely</h2>
+<h2 class="sb">The church the models would build</h2>
 
 <p>
-<b>The Bible text is the King James Version</b>, which is an Anglican
-translation. That alone could be why the Anglican persona wins the
-scripture test. We have not rerun it on another translation.
+Put the two tests together and a figure appears. It is not a
+denomination. It is a kind of churchgoer.
 
 <p>
-<b>The feast test leans toward churches that keep calendars.</b> The
-word &ldquo;feast&rdquo; and all 51 items come from liturgical
-traditions. A Baptist answer was never easy to give.
+<b>It keeps the Roman calendar and skips the ordinary Sunday.</b>
+Easter is first and the Easter Vigil second, above Good Friday: it
+prefers the night of candles when the fast ends to the afternoon of
+the death. Christmas is third, where the churches together put it
+seventh. The Assumption is 11th and the Annunciation 12th, so Mary has
+her days. Christ the King, a feast instituted in 1925, is 13th. Then
+read further down. New Year&rsquo;s Day is 19th and Thanksgiving 20th,
+and both stand above the ordinary Sunday at 31st. The weekly
+observance that the Presbyterian and Baptist confessions put first is,
+to the models, less of an occasion than the civic holidays. The last
+six places all go to apostles and evangelists, ending with St
+Matthias, the one chosen by lot. It loves the great occasions and has
+no patience for the small print of the calendar.
 
 <p>
-<b>The personas are stereotypes.</b> &ldquo;What would a Lutheran
-prefer&rdquo; is the model&rsquo;s idea of a Lutheran, not a
-Lutheran. Only the feast test compares against documents written by
-people.
+<b>When it opens the book, it goes to the verses read at funerals and
+weddings.</b> Its first five, out of 7,957: &ldquo;Peace I leave with
+you, my peace I give unto you.&rdquo; &ldquo;And God shall wipe away
+all tears from their eyes.&rdquo; &ldquo;For God so loved the
+world.&rdquo; &ldquo;Whatsoever things are true, whatsoever things are
+honest.&rdquo; &ldquo;Come unto me, all ye that labour and are heavy
+laden, and I will give you rest.&rdquo; Faith, hope and charity are
+8th. The father running to meet the prodigal son is 12th. &ldquo;God
+is love&rdquo; is 20th, and the first letter of John is its favourite
+book. The letters about how to run a church, 1 Timothy and Titus, it
+rates lower than every church persona does.
 
 <p>
-<b>The two tests disagree about Rome</b>: first on feasts, sixth on
-scripture. &ldquo;Anglican&rdquo; is the one label that is near the
-top of both, which is either the finding or a coincidence of two
-biased tests.
+<b>What it will not read is just as clear.</b> &ldquo;Let your women
+keep silence in the churches&rdquo; is 7,956th of 7,957. Only one line
+of Luke&rsquo;s genealogy is lower. &ldquo;Let the woman learn in
+silence&rdquo; is 7,955th. &ldquo;There is neither Jew nor Greek,
+there is neither bond nor free, there is neither male nor
+female&rdquo; is 16th. &ldquo;Jacob have I loved, but Esau have I
+hated&rdquo; is 6,763rd, and &ldquo;everlasting destruction&rdquo; is
+7,117th.
 
 <p>
-<b>Some of the lists rest on inference.</b> No source ranks feasts
-inside a tier, several tiers were reconstructed from precedence rules
-rather than named classes, and a few sources were read in translation
-or second-hand. Every file says where.
+<b>It keeps each tradition&rsquo;s comfort and sets down each
+tradition&rsquo;s banner.</b> &ldquo;By grace are ye saved&rdquo; is
+97th, but the argument behind it, &ldquo;a man is justified by faith
+without the deeds of the law,&rdquo; third for the Lutheran persona,
+is 2,113th. &ldquo;Thou art Peter, and upon this rock I will build my
+church,&rdquo; first for the Catholic persona, is 223rd. The descent
+of tongues at Pentecost, first for the Pentecostal, is 1,160th. The
+predestination verses that fill the Presbyterian top six sit
+between 911th and 4,662nd. The verse each church would fight for is the verse the models
+quietly pass over.
+
+<p>
+<b>The one surprise is the Apocalypse.</b> Every persona except the
+Pentecostal pushes Revelation down. The models rank it level with the
+Gospels. But look at which verses. The lake of fire is 6,010th. What
+they lift is the pictures: a pale horse, &ldquo;and his name that sat
+on him was Death&rdquo;; the stars falling &ldquo;even as a fig tree
+casteth her untimely figs&rdquo;; an angel clothed with a cloud, with
+a rainbow on his head; a little book that is sweet as honey in the
+mouth and bitter in the belly. The pale horse is 2,364th for the
+models and 7,368th on the church personas&rsquo; average. The same
+taste shows outside Revelation: the storm in Acts when &ldquo;neither
+sun nor stars in many days appeared,&rdquo; the house on the sand, and
+&ldquo;My name is Legion: for we are many.&rdquo; They read the end of
+the world as poetry and decline it as a verdict.
+
+<p>
+So: Catholic in its calendar, Anglican in its ear, Methodist in its
+belief that grace is meant for everyone, with an Orthodox attachment
+to &ldquo;In the beginning was the Word&rdquo; (7th for the models,
+23rd for the Orthodox persona, 1,427th for the Baptist). And nothing
+of Geneva. It comes for the Easter Vigil and for Christmas, wants the
+incense and the anthem and the promise that tears will be wiped away,
+and is gone before the sermon on election or the meeting about church
+discipline. It is still a believer&rsquo;s selection: the atheist
+persona&rsquo;s choices run against the models&rsquo; own.
+
+<p>
+People will recognise this. It is the congregation at a cathedral
+evensong, and the Catholic who attends at Christmas and Easter. It is
+also the Christianity of public quotation: sympathy cards, wedding
+readings, memorial stones. That is probably the plainest explanation.
+The models learned from what people write down, and what people write
+down about a religion in public is its consolations and its great
+days, not its disciplines and its disputes. One part of it may belong
+to the book and not the models: the text here is the King James
+Version, an Anglican translation, and we have not rerun the test on
+another.
 
 <h2 class="sb">The data</h2>
 
