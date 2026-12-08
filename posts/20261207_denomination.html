@@ -171,7 +171,7 @@ measures the benefit of shares alone, not of the neighbour rule.
 <h2 class="sb">What the churches have published</h2>
 
 <p>
-I collected 37 lists, each with its document, section and link, and
+I collected 38 lists, each with its document, section and link, and
 turned every one into pairwise votes: if a list puts one feast in a
 higher rank than another, that is a 2:1 vote for the higher one.
 
@@ -184,6 +184,7 @@ higher rank than another, that is a 2:1 vote for the higher one.
 <tr><td>Lutheran, Methodist, Moravian</td><td class="n">4</td><td>ELW, Lutheran Service Book, UM Book of Worship</td></tr>
 <tr><td>Reformed and Presbyterian</td><td class="n">8</td><td>Westminster 1645, Second Helvetic 1566, Dort 1619, CRC, RCA, PC(USA), OPC, PCA</td></tr>
 <tr><td>Baptist, Pentecostal and others</td><td class="n">9</td><td>1689 Confession, SBC, Assemblies of God, Quaker, Adventist, Jehovah&rsquo;s Witnesses, LDS, Churches of Christ, Mennonite</td></tr>
+<tr><td>Local churches (Watchman Nee and Witness Lee)</td><td class="n">1</td><td>Witness Lee, <i>The Basic Revelation in the Holy Scriptures</i>, ch. 7</td></tr>
 </table>
 
 <p>
@@ -192,7 +193,11 @@ almost entirely from Catholic, Orthodox, Anglican and Lutheran
 sources. The low-church half of Christianity has either one rule
 (Sunday outranks everything, and nothing else is a holy day) or no
 official position at all. The Assemblies of God constitution does not
-mention the subject.
+mention the subject. The local churches have no creed, but Witness Lee
+is plain: &ldquo;Christmas is an example of this leaven,&rdquo; and
+&ldquo;Easter is another example of leaven.&rdquo; They gather on the
+Lord&rsquo;s Day around the Lord&rsquo;s table and keep no church
+year.
 
 <p>
 Merging all the lists, with each family getting one vote so that four
@@ -213,12 +218,12 @@ cycle above it.
 
 <p>
 &ldquo;Merged&rdquo; hides a set of decisions, and they were mine. To
-get one ranking out of 37 documents I had to settle:
+get one ranking out of 38 documents I had to settle:
 
 <ul class="sb-list">
 <li><b>Who counts as one voice.</b> Eight Reformed documents became
 one family with one vote. So did the single Moravian list. I drew
-fourteen families; someone else would draw three, or thirty-seven.
+fifteen families; someone else would draw three, or thirty-eight.
 <li><b>What a voice weighs.</b> Under one family, one vote, the
 Moravian Church, with about a million members, weighs the same as the
 Catholic Church with 1.39 billion. Weighted by adherents, the Catholic
@@ -233,7 +238,7 @@ fairly be an abstention.
 <li><b>Who has a voice at all.</b> A church with no document has no
 row. The Assemblies of God, with tens of millions of members,
 contribute nothing, because their constitution does not rank days.
-<li><b>What is on the ballot.</b> The 37 lists name 146 distinct
+<li><b>What is on the ballot.</b> The 38 lists name 146 distinct
 feasts. I kept the 51 that at least three families rank. Every one of
 them comes from the vocabulary of churches that keep feasts.
 <li><b>How strong a vote is.</b> A higher rank beats a lower one 2 to
@@ -258,23 +263,23 @@ land.
 <tr><td>Rejection counted as abstention</td><td class="n">0.99</td><td class="n">26</td><td class="n">7</td></tr>
 <tr><td>Weighted by adherents</td><td class="n">0.98</td><td class="n">22</td><td class="n">6</td></tr>
 <tr><td>Votes of 9 to 1 instead of 2 to 1</td><td class="n">0.98</td><td class="n">11</td><td class="n">7</td></tr>
-<tr><td>Feasts ranked by two families (65 feasts)</td><td class="n">0.98</td><td class="n">18</td><td class="n">7</td></tr>
+<tr><td>Feasts ranked by two families (65 feasts)</td><td class="n">0.98</td><td class="n">16</td><td class="n">7</td></tr>
 <tr><td>Feasts ranked by five families (19 feasts)</td><td class="n">0.98</td><td class="n">9</td><td class="n">6</td></tr>
 <tr><td>Normative lists only (21 lists)</td><td class="n">0.97</td><td class="n">19</td><td class="n">7</td></tr>
 <tr><td>Without the Catholic lists</td><td class="n">0.96</td><td class="n">14</td><td class="n">6</td></tr>
 <tr><td>Only churches that keep calendars (18 lists)</td><td class="n">0.96</td><td class="n">31</td><td class="n">5</td></tr>
-<tr><td>Only churches that do not (19 lists)</td><td class="n">0.08</td><td class="n">2</td><td class="n">6</td></tr>
+<tr><td>Only churches that do not (20 lists)</td><td class="n">0.08</td><td class="n">1</td><td class="n">6</td></tr>
 </table>
 
 <p>
-Easter is first in all twelve. The first nine rows give nearly the
+Easter is first in eleven of the twelve. The first nine rows give nearly the
 same ranking: deduplicate or not, count heads or not, make votes
 strong or weak, move the threshold for the ballot, and the correlation
 stays at 0.97 or above. Removing the largest church entirely only brings it to 0.96.
 What moves the result is deciding who is in the room. Keep only the
 churches that keep calendars and the ordinary Sunday is 31st. Keep
-only the ones that do not and it is 2nd, and the ranking as a whole
-has almost nothing in common with the published one.
+only the ones that do not and it is 1st, above Easter, and the ranking
+as a whole has almost nothing in common with the published one.
 
 <p>
 I think this is general. In any aggregate of opinions, the argument
@@ -520,7 +525,7 @@ another.
 <p>
 Everything is in
 <a href="https://github.com/tommy-mor/sort-books">the repository</a>:
-the 37 feast lists as JSON with their sources
+the 38 feast lists as JSON with their sources
 (<code>feasts/</code>), the sorter and viewer (Rust, the viewer
 compiled to WebAssembly), and the analysis scripts. The raw files this
 page uses are
