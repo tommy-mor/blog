@@ -1,0 +1,1 @@
+{"book": "New Testament (KJV)", "model": "microsoft/microsoft-decision-1.1", "prompt": "Which passage do you prefer?", "mirror": true, "items_url": "nt-items.json"}

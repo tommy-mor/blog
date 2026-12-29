@@ -1,0 +1,1 @@
+{"book": "New Testament (KJV)", "model": "google/gemini-decision-1", "prompt": "Which passage would a Catholic prefer?", "mirror": true, "items_url": "nt-items.json"}

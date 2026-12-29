@@ -1,0 +1,1 @@
+{"book": "New Testament (KJV)", "model": "perplexity/pplx-decider-v1.2", "prompt": "Which passage do you prefer?", "mirror": true, "items_url": "nt-items.json"}
