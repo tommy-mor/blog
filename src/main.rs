@@ -7,7 +7,7 @@ mod templates;
 
 use axum::{
     extract::{Path, State, WebSocketUpgrade},
-    response::IntoResponse,
+    response::{IntoResponse, Redirect},
     routing::get,
     Router,
 };
@@ -26,10 +26,17 @@ async fn index(State(_state): State<SharedState>) -> impl IntoResponse {
 }
 
 async fn post_page(Path(slug): Path<String>, State(state): State<SharedState>) -> impl IntoResponse {
-    match posts::load().into_iter().find(|p| p.slug == slug) {
+    let posts = posts::load();
+    // Claude's posts were first published without the `claude-` prefix.
+    if !posts.iter().any(|p| p.slug == slug) {
+        if let Some(p) = posts.iter().find(|p| p.by_claude() && p.hits_key() == slug) {
+            return Redirect::permanent(&format!("/post/{}", p.slug)).into_response();
+        }
+    }
+    match posts.into_iter().find(|p| p.slug == slug) {
         Some(post) => {
-            counter::increment(&state.db, &slug);
-            let hits = counter::get_hits(&state.db, &slug);
+            counter::increment(&state.db, post.hits_key());
+            let hits = counter::get_hits(&state.db, post.hits_key());
             let viewers = state.rooms.viewer_count(&slug);
             // Each hole renders every baked run, one <details> per model.
             // Marker spans are always spliced out: unbaked holes leave

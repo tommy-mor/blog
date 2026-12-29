@@ -320,6 +320,14 @@ code.hljs {
   color: #9488b0
 }
 
+/* index: posts written by Claude, set apart from Tommy's */
+.claude-posts {
+  margin-top: 4em;
+  padding: 1.5em 1em 0.1em;
+  border-top: 1px solid #9370db;
+  background: rgba(147, 112, 219, 0.16);
+}
+
 /* jukebox: baked AI runs, one details per model */
 .runcell {
   border-left: 3px solid #d2d6bc;

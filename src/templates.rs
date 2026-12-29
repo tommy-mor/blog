@@ -39,15 +39,29 @@ pub fn index(posts: &[Post]) -> Markup {
         None,
         html! {
             div.content-panel {
-                @for post in posts {
-                    h2 {
-                        a href=(format!("/post/{}", post.slug)) { (post.title) }
+                @for post in posts.iter().filter(|p| !p.by_claude()) {
+                    (index_entry(post))
+                }
+                @if posts.iter().any(|p| p.by_claude()) {
+                    section.claude-posts {
+                        p.posted { "Written by Claude, an AI model, not by Tommy" }
+                        @for post in posts.iter().filter(|p| p.by_claude()) {
+                            (index_entry(post))
+                        }
                     }
-                    p.posted { (post.date.format("%Y-%m-%d").to_string()) }
                 }
             }
         },
     )
+}
+
+fn index_entry(post: &Post) -> Markup {
+    html! {
+        h2 {
+            a href=(format!("/post/{}", post.slug)) { (post.title) }
+        }
+        p.posted { (post.date.format("%Y-%m-%d").to_string()) }
+    }
 }
 
 /// Post page with pre-rendered content (run cells already swapped in).

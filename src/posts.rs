@@ -15,6 +15,23 @@ pub struct Post {
     pub raw: String,
 }
 
+impl Post {
+    /// Posts written by Claude are marked by a "CLAUDE: " title prefix, which
+    /// also puts `claude-` at the front of the slug.
+    pub fn by_claude(&self) -> bool {
+        self.title.starts_with("CLAUDE: ")
+    }
+
+    /// View counts stay under the unprefixed slug these posts first had.
+    pub fn hits_key(&self) -> &str {
+        if self.by_claude() {
+            self.slug.strip_prefix("claude-").unwrap_or(&self.slug)
+        } else {
+            &self.slug
+        }
+    }
+}
+
 pub fn load() -> Vec<Post> {
     let mut posts: Vec<Post> = fs::read_dir("posts")
         .unwrap()
