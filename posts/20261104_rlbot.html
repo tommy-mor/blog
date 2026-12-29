@@ -1,4 +1,4 @@
-200M RL training steps defeated by 68 floats written by haiku
+200M RL training steps defeted by 68 floats written by haikhe, b
 <hr>
 <p>
 Hello. This is a 100% human written blog post. I am typing into my
@@ -7,14 +7,21 @@ coffe shop in colemak with evil-mode vim keybindings. Like FOSS
 llm contribution policies, I feel like that should be announced early
 and clearly for all writing on the internet.
 
+<p>Team Fortress 2 is a game who's mechanics are bathed in g-d's
+golden light. The 1v1 format in particular is rich with style, skill,
+and history. 19 years after it's launch, thousands of players play for
+thousands of hours in the arenas, climbing and falling on an ELO
+ladder and tournament bracket.
+
+<details>
+<summary>Read this if you are perhaps interested in learning more
+about TF2 1v1s</summary>
 <p>
-You may have heard of Team Fortress 2. A 2007 shooter by Valve
+TF2 is a 2007 shooter by Valve
 in the quake lineage that invented many beautiful things. The hero based
 shooter. The cosmetic economy. The concept of a casual FPS. The
 concept of a free to play game monentized by in-game cosmetic
 transactions was once a brilliant innovation. 
-It is my opinion that the movement and shooting mechanics of TF2 are
-bathed in g-d's golden light.
 
 <p>
 Team Fortress 2 is, as the name would suggest, a team game.
@@ -40,22 +47,86 @@ fight first to 20.
 <a href="https://forums.alliedmods.net/showthread.php?p=1448559">The
 original thread</a> for MGE was posted by lange on April 12, 2011.
 
+
+TODO more about mge.tf, the league, tf2's decline in player numbers,
+the mge.tf revenue and international status, the game flow, example
+videos, etc, the unrecorded history of the evolution of playstyles,
+the various server migrations, the retention mechanic of ELO, the
+invite alting phenomenon, the league meta shifts, etc.
+
+About how tf2 players malign it's neglect, but that i'm greatful that
+they let me distribute meadals, have open source fixes, and in the
+last year gave everyone 20% more fps.
+
+How tf2 leans into the depreciated hardware market.
+
 <p>
-Like I said earlier, the game mechanics for TF2 have an eternal
-perfection, so the 1v1 mode laser focuses on that. If you are
-interested in what it looks like played at a high level, 
-<a href="https://youtu.be/8gPGD1HfOb4">here</a>
- is a good video. The core loop revolves around one player rocket
- jumping and shooting down from the air while the other looks up and
- tries to predict their trajectory and hit them midair. 
+In my perfect world, the glory and perfection of TF2 1v1s would be known around the
+realm as the world currently knows soccer or tetris. Nations would
+prepare champions to compete as the headline event of the online
+olympics. Champions would be welcomed home as heroes.
+
+TODO funnel discussion about tf2
+
+TODO about how tf2 is defacto open-source
+
+TODO talk about different class matchups, how soldier is my favorite.
+</details>
+
+<p>
+<p>
+TODO insert transition from funnel problems to solutions
 
 <hr>
 <p>
-I have been playing MGE since 2014. 
+<a href="https://rawdm.net">RawDM.net</a> is a rust/webassembly/webgl browser game that distills the
+core mechanics of tf2 soldier 1v1s down to a low-poly, no-texture, extremely smooth
+essence that takes 10 seconds to load, and runs at 120 fps on a chromebook.
+The networking is it's standout feature: instead of relying on servers
+scattered accross each region, each match is peer to peer: the game
+bytes go directly to your opponents browser through WebRTC udp
+packets. 
 
-Ever since I learned about machine
-learning, I have wanted to train a bot to play it.
+<p>
+Lag compensation is done
+through <a href="https://github.com/gschup/ggrs"> rollback
+networking </a>, which is an algorithm that
+which provides an extremely convincing feeling of 0 ping play.
+Imagine you are receiving information from your opponent that he shot
+a rocket. Because you are on the west coast, and he's on the east,
+the packet containign the rocket informs you that it happened 100
+milliseconds ago. The game simulation stores all of your inputs, and
+previous entire gamestates in a buffer, so it snaps the simulation
+back 100 milliseconds, and <i>resimulates</i> all of your inputs in
+combination with theirs, then snaps the rendering forward, and on your
+screen the rocket has travelled 100ms from its origin.
+The timeline is agreed upon by both parties, and both feel as though
+their inputs happened with 0 latency, because in the shared timeline,
+they did. The algorithm trades latency for artifacting. The rocket
+snaps forward. On normal pings, the artifacting is imperceptible. The
+aglorithm also only works for 1v1 or p2p games.
 
+
+<p>
+Because the game simulation must be cached in a buffer and replayed
+quickly inside a single frame, it is forced to be extremely meemory
+compact and cpu quick to simulate. This constraint is also the exact
+same one that makes it perfect for training machine learning bots.
+
+<hr>
+<p>
+RawDM.net as a game has gotten extremely good feedback. The mechanics are
+just as deep and just as addicting. The airshots even more
+satisfying. But it has a problem: You need a partner. A netizen could
+encounter it and see only a "waiting for partner" screen and bounce
+off without ever experiencing the sublime joy of hitting a direct
+projectile rocket. And, I've always wanted to become proficient in
+machine learning. 
+	
+
+TODO escalating history of experiments, the GLOW/weight visualization premise.
+
+<p>
 So the current winner is not some weights with 200million rl steps… it’s a set of kinematic equations and a 62 float sized transformer that encodes domain knowledge directly into the weights. I told haiku that jumping as a rocket gets close is a good strategy, and it encoded that tidbit into transformer weights. This was inspired by the new research going around on twitter, where frontier models can tweak the weights of models directly, and get desirable behavior. Where mechanistic interpretability would send 1000 probes into the weight soup looking for a single clamp, we encoded a clamp using a relu identity directly into the edge. The question is, is this valuable at all. It did win the tournament, and that is my goal, to create the winningest bot, but that domain knowledge as a hardcoded policy with identical outputs would also win the tournament. The transformer architecture acted as a sort of virtual machine, the weights programmed instruction set.
 
 Though it will be interesting to see how complex the code will eventually have to be to actually mimic 100% bit for bit perfectly the transformer version. Gemini thinks it will be as easy as:
@@ -169,3 +240,4 @@ The interesting thing about this, is that the evolutionary algorithm exploited t
 http://127.0.0.1:3000/lab?src=http://127.0.0.1:8765/replay/m1793768386600123227-0ab&embed=1
 http://localhost:3000/play?bot=evo-tiny-rand2-g6
 
+ 
